@@ -59,6 +59,7 @@ HEIST_CONFIG = {
 	skip_time = true, -- the clock jumps when a crew plans for day or night
 
 	keys = { act = "e", other = "g" },
+	pad = { act = "right", other = "left" }, -- the same on a controller: D-pad right and left
 
 	-- Who stands in the places. Models are in FasterMP's stock peds.txt.
 	models = {

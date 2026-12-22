@@ -23,7 +23,10 @@ program itself comes from upstream releases and updates separately.
   opens it again.
 - **Our own HUD**: health, weapon, stars and the job, hidden when there is
   nothing to show.
-- **Planning board on F3**, also as the app "Crew" in the game's phone.
+- **Planning board on F3** (LB + D-pad left), also as the app "Crew" in the
+  game's phone.
+- **Keyboard and controller** everywhere: every screen can be used with either,
+  and shows the buttons of the one in your hands.
 - **A city that talks**: police radio, news after a big job, tips about cash
   deliveries.
 - **One pistol each**, refilled when it runs dry. Free roam only.
@@ -113,7 +116,7 @@ After installing:
 5. Mark a bank (admin): stand at its front door and type `/heistadmin`. The
    panel lists every spot it needs; see [docs/HEIST.md](docs/HEIST.md).
    Banks marked with the first version keep their door and vault.
-6. Press F3 for the planning board.
+6. Press F3 (LB + D-pad left) for the planning board.
 
 ## Customize
 

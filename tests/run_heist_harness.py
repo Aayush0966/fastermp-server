@@ -25,8 +25,9 @@ for manifest in sorted(root.glob("resources/*/resource.toml")):
         if not (manifest.parent / name).is_file():
             sys.exit(f"FAIL: {manifest.parent.name} names {name}, which is missing")
 tomllib.loads((root / "server.toml").read_text())
-if len({(root / "resources" / r / "ui/theme.css").read_bytes() for r in ("heist", "qwerty-core")}) != 1:
-    sys.exit("FAIL: heist/ui/theme.css and qwerty-core/ui/theme.css differ")
+for shared in ("theme.css", "pad.js"):
+    if len({(root / "resources" / r / "ui" / shared).read_bytes() for r in ("heist", "qwerty-core")}) != 1:
+        sys.exit(f"FAIL: heist/ui/{shared} and qwerty-core/ui/{shared} differ")
 print("ok - resource files and server.toml")
 
 lua = LuaRuntime(unpack_returned_tuples=True)

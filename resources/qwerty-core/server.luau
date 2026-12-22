@@ -37,7 +37,7 @@ net.on("qwerty-core:chosen", function(source)
 end)
 
 register_command("serverinfo", function(source)
-	local text = SERVER_NAME .. ": free roam and heists. F3 opens the planning board, /character changes who you are."
+	local text = SERVER_NAME .. ": free roam and heists. F3 or LB + D-pad left opens the planning board."
 	if source == 0 then print(text) else notice(source, text) end
 end, { help = "show server info" })
 

@@ -153,4 +153,4 @@ Write-Host "     Added while it was already running? refresh, then start each on
 Write-Host "  3. Join once yourself in Free Roam, then in the console: players, admin add #<your id>"
 Write-Host "  4. Mark a bank in game: stand at its front door, type /heistadmin (docs/HEIST.md)"
 Write-Host "  5. Invite friends: type invite in the console, send them the connect line (docs\REMOTE_PLAY.md)"
-Write-Host "  6. Heist: F3 opens the planning board; friends join your crew there"
+Write-Host "  6. Heist: F3 (LB + D-pad left) opens the planning board; friends join your crew there"

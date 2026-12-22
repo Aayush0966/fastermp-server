@@ -78,10 +78,9 @@ end
 local function look_at(i, ms)
 	if not ring then return end
 	local slot = ring.slots[i]
-	-- A bit to the side, so the person stands left of the words.
-	local side = 0.75
 	try(camera.set, { x = ring.centre.x + slot.dx * 0.35, y = ring.centre.y + slot.dy * 0.35, z = ring.eye },
-		{ x = slot.x + slot.dy * side, y = slot.y - slot.dx * side, z = slot.floor + 0.98 }, 42, ms)
+		-- Aimed low, so the person stands above the names.
+		{ x = slot.x, y = slot.y, z = slot.floor + 0.72 }, 44, ms)
 end
 
 local function put_away()
@@ -112,7 +111,7 @@ local function become(number)
 end
 
 local function hint()
-	ui.notify("Change who you are any time with /character", 5000)
+	ui.notify("Change who you are on the planning board (F3, or LB + D-pad left)", 5000)
 end
 
 local function in_world()
@@ -137,7 +136,7 @@ local function try_open()
 			stand_people()
 			look_at(1, 0)
 		end
-		SendNUIMessage({ action = "open", characters = list, stage = ring ~= nil })
+		SendNUIMessage({ action = "open", characters = list, stage = ring ~= nil, pad = call("heist", "pad") == true })
 	elseif now() > ask_until then
 		ask_until = nil
 		hint()
@@ -191,6 +190,9 @@ register_command("character", function(_, args)
 		hint()
 	end
 end, { help = "choose your character", usage = "/character [number]" })
+
+-- The planning board has a way in here, so no command is needed.
+provide("choose", ask)
 
 -- Which uniform fits, for the heist resource.
 provide("body", function()

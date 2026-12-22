@@ -143,6 +143,11 @@ net.on("heist:admin", function(source, data)
 	net.emit(source, "heist:editor", view(open))
 end)
 
+-- The same panel from the board, for an admin with a controller.
+net.on("heist:mark", function(source)
+	if is_admin(source) then net.emit(source, "heist:editor", view()) end
+end)
+
 register_command("heistadmin", function(source)
 	if source == 0 then return print("Type /heistadmin in the game: it marks the spot you stand on.") end
 	net.emit(source, "heist:editor", view())

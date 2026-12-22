@@ -16,6 +16,9 @@ local function client_api(v)
 		pressed = function(k) local p = pressed[k] pressed[k] = nil return p == true end,
 		action_pressed = function(k) local p = pressed[k] pressed[k] = nil return p == true end,
 	}
+	input.pad = function() return G.pad end
+	input.pad_pressed = function(k) local p = G.tap == k if p then G.tap = nil end return p end
+	input.hide_pad = function(k, on) G.kept = G.kept or {} G.kept[k] = on end
 	IsNuiReady = function() return true end
 	IsNuiFocused = function() return focused end
 	SetNuiFocus = function(k) focused = k return true end
@@ -51,7 +54,7 @@ end
 ------------------------------------------------------------------ heist
 local c = Mock.vm()
 client_api(c)
-for _, file in ipairs({ "config", "client_people", "client_phone", "client" }) do dofile("resources/heist/" .. file .. ".luau") end
+for _, file in ipairs({ "config", "client_input", "client_people", "client_phone", "client" }) do dofile("resources/heist/" .. file .. ".luau") end
 c.fire("resource_started", "heist")
 check(c.last("heist:ready", nil) or c.sent[1][1] == "heist:ready", "the game asks for the places")
 c.net_events["heist:places"]({ list = { { id = "first", name = "First", kind = "bank", x = 0, y = 0, z = 0, finds = { { id = "back", x = 0, y = 5, z = 0 } } } }, known = {} })
@@ -64,10 +67,26 @@ c.net_events["heist:board"]({ list = {}, name = "First" })
 check(focused and c.paged("board"), "the board opens")
 c.nui_call("do", { op = "go" })
 check(c.sent[#c.sent][1] == "heist:do" and c.sent[#c.sent][2] == "go", "the board's buttons reach the server")
+c.nui_call("mark")
+check(c.sent[#c.sent][1] == "heist:mark", "an admin gets to the marks from the board")
 c.nui_call("close")
 check(not focused and c.sent[#c.sent][1] == "heist:closed", "Escape gives the mouse back")
 c.run(6) c.net_events["heist:board"]({ list = {} })
 check(not focused, "a late answer does not open the board again")
+
+-- The same with a controller
+check(G.kept.right == true and not G.kept.left, "D-pad right is ours at the door, left stays the game's")
+G.pad = { connected = true, right = true } G.tap = "right" c.step(0.25)
+check(c.sent[#c.sent][1] == "heist:open" and c.paged("input").pad == true, "D-pad right opens it and the symbols change")
+c.net_events["heist:board"]({ list = {} })
+check(c.paged("board").pad == true, "the board starts in controller mode")
+c.nui_call("close") c.run(6)
+local count = #c.sent
+G.pad = { connected = true, right = true, lb = true } G.tap = "right" c.step(0.25)
+check(#c.sent == count, "LB + right is the chat, not ours")
+G.pad, G.tap = nil, nil
+down.w = true c.step(0.25) down.w = nil
+check(c.paged("input").pad == false, "back to the keyboard's symbols")
 
 -- People, scouting, aiming
 c.net_events["heist:scene"]({ place = "first", kind = "bank", people = {
@@ -93,6 +112,12 @@ down.e = true c.step(0.25)
 check(sent("heist:hold")[3] == true, "holding E")
 c.net_events["heist:prompts"]({}) c.step(0.25)
 check(sent("heist:hold")[3] == false, "it ends when there is nothing to do")
+c.net_events["heist:prompts"]({ { key = "act", label = "Bag", hold = 0, stream = true }, { key = "other", label = "Drill", hold = 1 } })
+G.pad = { connected = true, left = true } c.step(0.25)
+check(sent("heist:hold")[2] == "other" and sent("heist:hold")[3] == true and G.kept.left, "holding D-pad left is the second action")
+G.pad = { connected = true } c.step(0.25)
+check(sent("heist:hold")[3] == false, "and letting go ends it")
+G.pad = nil c.net_events["heist:prompts"]({}) c.step(0.25)
 G.stars = 2 c.net_events["heist:heat"]({ hold = true })
 check(G.cap == 0 and G.stars == 0, "the game's police wait for a call")
 c.net_events["heist:heat"]({ level = 2 }) c.run(1)
@@ -104,7 +129,7 @@ check(G.skin[1] == "f469f100a0c99134" and G.skin[2] == "aaaa1111", "and the same
 G.phone_events = { { kind = "select", app = "app1", index = 0 } } c.run(1)
 check(sent("heist:open"), "the phone opens the board")
 c.fire("resource_stopping")
-check(G.places == nil and G.cap == nil, "nothing stays behind")
+check(G.places == nil and G.cap == nil and not G.kept.right and not G.kept.left, "nothing stays behind")
 
 ------------------------------------------------------------------ qwerty-core
 local s = Mock.vm()

@@ -34,45 +34,51 @@ function welcome(m) {
 }
 
 // Who you are ------------------------------------------------------------------------
-let people = [], now = 0, busy = false;
-function look(i) {
-  now = (i + people.length) % people.length;
-  $("who").textContent = people[now].name;
-  $("style").textContent = people[now].style;
-  [...$("people").children].forEach((li, n) => li.firstElementChild.setAttribute("aria-current", String(n === now)));
-  post("look", { number: now + 1 });
+let now = 0, busy = false;
+function look(i, quiet) {
+  const tabs = [...$("people").children];
+  if (!tabs[i]) return;
+  now = i;
+  tabs.forEach((t, n) => t.setAttribute("aria-selected", String(n === i)));
+  tabs[i].scrollIntoView({ inline: "center", block: "nearest" });
+  if (!quiet) post("look", { number: i + 1 });
 }
 function choose() {
   if (busy) return;
   busy = true;
   post("choose", { number: now + 1 });
 }
+const leave = () => post("close");
 function open(m) {
-  people = Array.isArray(m.characters) ? m.characters : [];
   busy = false;
-  $("people").replaceChildren(...people.map((p, i) => {
-    const li = document.createElement("li"), button = document.createElement("button");
-    button.textContent = p.name;
-    button.addEventListener("click", () => look(i));
-    li.append(button);
-    return li;
+  $("people").replaceChildren(...(Array.isArray(m.characters) ? m.characters : []).map((p, i) => {
+    const button = document.createElement("button"), name = document.createElement("b"), style = document.createElement("span");
+    button.setAttribute("role", "tab");
+    name.textContent = p.name;
+    style.textContent = p.style;
+    button.append(name, style);
+    // Moving along the names is looking at them; choosing one is playing it.
+    button.addEventListener("focus", () => { if (now !== i) look(i); });
+    button.addEventListener("click", () => { if (document.documentElement.dataset.input === "mouse") look(i); else choose(); });
+    return button;
   }));
+  const play = document.createElement("button");
+  play.className = "pill";
+  play.textContent = "Play";
+  play.addEventListener("click", choose);
+  $("actions").replaceChildren(play, Pad.hints([[Pad.glyph("prev", "\u2190"), Pad.glyph("next", "\u2192")], "Look around"], [[Pad.glyph("accept", "Enter")], "Play"], [[Pad.glyph("back", "Esc")], "Stay who you are"]));
   $("studio").classList.toggle("plain", !m.stage);
   $("studio").hidden = false;
   $("vitals").classList.add("away");
+  Pad.open($("studio"), leave, m.pad === true);
+  now = 0;
   look(0);
-  $("choose").focus();
+  $("people").firstElementChild.focus();
 }
-$("choose").addEventListener("click", choose);
-window.addEventListener("keydown", (e) => {
-  if ($("studio").hidden) return;
-  const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-  if (step) { e.preventDefault(); look(now + step); $("choose").focus(); } else if (e.key === "Escape") post("close");
-});
 window.addEventListener("message", (e) => {
   const m = e.data || {};
   if (m.action === "vitals") vitals(m);
   else if (m.action === "welcome") welcome(m);
   else if (m.action === "open") open(m);
-  else if (m.action === "close") { $("studio").hidden = true; $("vitals").classList.remove("away"); }
+  else if (m.action === "close") { $("studio").hidden = true; $("vitals").classList.remove("away"); Pad.shut(); }
 });

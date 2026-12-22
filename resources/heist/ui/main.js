@@ -30,7 +30,7 @@ function count() {
     else { shown[key] += gap * 0.18; moving = true; }
   }
   text("taken", money(shown.taken));
-  text("left", money(shown.left) + (hud.kind === "store" ? " still in the till" : " still in the bank"));
+  text("left", money(shown.left));
   if (moving) counting = requestAnimationFrame(count);
 }
 
@@ -49,8 +49,8 @@ function draw_hud(next) {
   target.taken = hud.taken; target.left = hud.left;
   if (hud.taken > (before.taken || 0) && Date.now() - last_cash > 110) { last_cash = Date.now(); Sound.play("cash"); }
   if (!counting) counting = requestAnimationFrame(count);
-  text("place", hud.name);
-  $("split-taken").style.width = (hud.total ? hud.taken / hud.total * 100 : 0) + "%";
+  text("where", hud.kind === "store" ? "In the till" : "In the bank");
+  $("split").firstElementChild.style.width = (hud.total ? hud.taken / hud.total * 100 : 0) + "%";
   text("objective", hud.objective);
   text("detail", hud.detail);
   $("vault").hidden = !hud.vault;
@@ -63,13 +63,12 @@ function draw_hud(next) {
   $("crew").hidden = crew.length < 2;
   $("crew").replaceChildren(...crew.map((m) => el("li", {},
     el("span", {}, m.name),
-    el("div", {}, el("i", { style: "width:" + Math.min(100, m.bag / m.cap * 100) + "%" })),
-    el("span", { class: "num" }, m.bag > 0 ? money(m.bag) : m.banked ? "Safe" : "Empty"))));
+    el("span", { class: "num" }, m.bag >= m.cap ? money(m.bag) + ", full" : m.bag > 0 ? money(m.bag) : m.banked ? "Safe" : "Empty bag"))));
   if (hud.call) {
     if (!before.call) Sound.play("warn");
     text("call-left", String(Math.max(0, hud.call.left)));
     text("call-text", hud.call.text);
-    text("call-help", hud.call.stop ? "Aim at them or take the phone away." : hud.call.text.startsWith("The alarm") ? "Get to the security panel." : "You can't stop this one.");
+    text("call-help", hud.call.stop ? "Aim at them, or take the phone away" : hud.call.text.startsWith("The alarm") ? "Get to the security panel" : "You can't stop this one");
   } else if (hud.police !== undefined) {
     text("mood-text", "Police arrive in " + hud.police + " seconds");
     $("mood").classList.add("hot");
@@ -85,12 +84,16 @@ function draw_hud(next) {
 // What the keys do here ---------------------------------------------------------
 let keys = { act: "e", other: "g" };
 const held = {};
+const RING = '<svg class="ring" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22"/><circle class="run" cx="24" cy="24" r="22" pathLength="1"/></svg>';
 function draw_prompts(items) {
-  $("prompts").replaceChildren(...list(items).map((p) => p.note
-    ? el("li", { class: "note" }, p.label)
-    : el("li", { class: (p.stream ? "stream " : "") + (held[p.key] && (p.on || p.stream) ? "held" : ""), "data-key": p.key, style: "--hold:" + p.hold + "s" },
-      el("span", { class: "key" }, el("i"), el("b", {}, keys[p.key].toUpperCase())),
-      el("span", {}, p.label, p.hold > 0 || p.stream ? el("span", { class: "hold" }, " (hold)") : null))));
+  $("prompts").replaceChildren(...list(items).map((p) => {
+    if (p.note) return el("li", { class: "note" }, p.label);
+    const key = el("span", { class: "key" });
+    key.innerHTML = RING;
+    key.append(Pad.glyph(p.key, keys[p.key].toUpperCase()));
+    return el("li", { class: (p.stream ? "stream " : "") + (held[p.key] && (p.on || p.stream) ? "held" : ""), "data-key": p.key, style: "--hold:" + p.hold + "s" },
+      key, p.hold > 0 || p.stream ? "Hold to " + p.label.charAt(0).toLowerCase() + p.label.slice(1) : p.label);
+  }));
 }
 function hold(key, down) {
   held[key] = down;
@@ -121,16 +124,17 @@ function news(line) {
 // The result -------------------------------------------------------------------------
 const clock = (s) => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 function result(r) {
-  $("grade").textContent = r.grade;
-  $("grade").className = "wide" + (r.grade === "D" ? " low" : "");
-  $("result-name").textContent = r.taken > 0 ? money(r.taken) + " from " + r.name : r.name + " kept its money";
-  $("result-line").textContent = r.failed ? r.failed + "."
+  text("result-name", r.name);
+  text("result-money", money(r.taken));
+  text("result-line", r.failed ? r.failed + "."
     : !r.reported ? "Nobody called the police. They will find out in the morning."
-      : r.loud ? "The whole street heard you, and you still got out." : "Somebody noticed you, and you still got out.";
-  const rows = [["Taken", money(r.taken)], [r.kind === "store" ? "Left in the till" : "Left in the bank", money(r.left)], ["Time", clock(r.time)], ["Police", r.reported ? "Called" : "Never called"]];
+      : r.loud ? "The whole street heard you, and you still got out." : "Somebody noticed you, and you still got out.");
+  const rows = [["Grade", r.grade], [r.kind === "store" ? "Left in the till" : "Left in the bank", money(r.left)], ["Time", clock(r.time)], ["Police", r.reported ? "Called" : "Never called"]];
   if (r.hurt > 0) rows.push(["Hurt", String(r.hurt)]);
-  $("result-list").replaceChildren(...rows.flatMap(([a, b]) => [el("dt", {}, a), el("dd", { class: "num" }, b)]));
+  $("result-list").replaceChildren(...rows.map(([a, b]) => el("div", {}, el("dt", {}, a), el("dd", { class: "num" }, b))));
+  $("result").className = "sky" + (r.failed ? " night" : "");
   $("result").hidden = false;
+  Pad.open($("result"), () => post("close"), r.pad);
   $("result-close").focus();
   Sound.play("stamp");
 }
@@ -142,9 +146,9 @@ const on = {
   hold: (m) => hold(m.key, m.down),
   feed: (m) => feed(m.line),
   news: (m) => news(m.line),
-  result: (m) => result(m.result),
+  result: (m) => result({ ...m.result, pad: m.pad === true }),
+  input: (m) => Pad.set(m.pad),
   skip: (m) => { $("skip").hidden = true; void $("skip").offsetWidth; $("skip").textContent = m.text; $("skip").hidden = false; setTimeout(() => { $("skip").hidden = true; }, 2800); },
-  close: () => { $("result").hidden = true; },
+  close: () => { $("result").hidden = true; Pad.shut(); },
 };
 window.addEventListener("message", (e) => { const m = e.data; if (m && on[m.action]) on[m.action](m); });
-window.addEventListener("keydown", (e) => { if (e.key === "Escape") post("close"); });
