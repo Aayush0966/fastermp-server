@@ -1,0 +1,33 @@
+# Server identity: never commit, never share. Back up separately.
+sixm-server.key
+sixm-server.cert
+*.key
+*.cert
+*.pem
+
+# Runtime / private server data
+admins.txt
+permissions.txt
+bans.json
+whitelist.json
+whitelist-enabled.json
+*.character-names.json
+names.txt
+resources/**/store.json
+resources/.new/
+server-update/
+data/
+logs/
+*.log
+
+# Server program and downloads
+sixm-server
+sixm-server.exe
+start.bat
+*.zip
+*.tar.gz
+
+# Local tooling
+.env
+.env.*
+.DS_Store

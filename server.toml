@@ -1,0 +1,102 @@
+# Qwerty's personal FasterMP server: free-roam heist world.
+# Full setting reference:
+# https://github.com/traidy2222/FasterMP/blob/main/docs/hosting/server-toml.md
+# Top-level keys must stay before the [tables] below. Unknown keys stop startup.
+# Edit, then restart the server. A command-line flag wins over this file.
+#
+# Fresh server warning: empty_world skips installing bundled default
+# resources. Run start.bat once with the generated default server.toml first,
+# stop the server, then copy this file and resources/heist + qwerty-core in.
+
+# "home" = this network only. "friends" = invite code, not publicly listed.
+# "everyone" = public server list. Personal server: friends, far friends join
+# with the invite code from the server console command `invite`.
+who = "friends"
+open_port = true
+bind = "0.0.0.0:30120"
+max_players = 16
+
+# FasterMP Online economy: wallet, cash/bank, jobs, garage, levels.
+# The heist resource pays equal shares through Online. One economy only.
+optional = ["online"]
+
+# Everyone plays on this server's FasterMP build; other builds switch to it.
+same_build = true
+old_builds = "warn"
+
+first_join = false
+welcome = "Welcome, {name}! Free roam only. /heist for bank heists, /serverrules for rules."
+name_filter = false
+anticheat = "log"
+
+# World.
+time = "12:00"
+minute_ms = 2000
+weather = "cycle"
+ambient = true
+# Custom free-roam gamemode. Story joins are also kicked by resources/heist.
+empty_world = true
+nameplates = true
+wanted = true
+max_wanted = 6
+cops = true
+traffic = 0.6
+people = 1.0
+explosions = false
+
+resources = "resources"
+key = "sixm-server.key"
+
+[empty_world_parts]
+# Turn the living-world parts back on for Online money and heists.
+hide_cash = false
+hide_map_icons = false
+hide_map_tabs = true
+hide_story_feeds = true
+block_weapon_wheel = false
+block_phone = false
+block_shops = false
+unlimited_stamina = false
+disable_focus = true
+unlock_doors = false
+block_atms = false
+block_rentals = true
+block_car_storage = false
+block_lockon = false
+block_world_systems = false
+block_personal_vehicles = true
+
+[fluxer]
+required = false
+trust = []
+
+[console]
+# F9 tool families: "all", "admin" or "off".
+cars = "all"
+people = "all"
+moves = "all"
+code = "admin"
+tests = "admin"
+
+[admin_tag]
+enabled = true
+text = "Owner"
+color = "purple"
+brackets = true
+bold = true
+
+[convars]
+# Server-only script settings. Secrets belong here, never in client scripts.
+# sv_example = "change-me"
+
+[convars_players]
+# Sent to every player's game. Nothing private here.
+server_name = "Qwerty's FasterMP"
+
+[list]
+name = "Qwerty's FasterMP"
+description = "Private free-roam server for friends. Co-op bank heists."
+tags = ["friends", "heist", "freeroam"]
+story = false
+# icon = "icon.png"
+# public = "example.com:30120"

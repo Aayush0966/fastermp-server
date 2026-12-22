@@ -1,0 +1,5 @@
+description = "Welcome notice, server info and rules commands"
+version = "1.0.0"
+autostart = true
+server_scripts = ["server.luau"]
+client_scripts = ["client.luau"]
