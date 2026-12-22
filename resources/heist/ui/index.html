@@ -9,43 +9,35 @@
 </head>
 <body>
 <section id="hud" hidden aria-live="off">
-  <p id="place"></p>
-  <p id="taken" class="wide num"></p>
-  <div id="split"><i id="split-taken"></i></div>
-  <p id="left" class="num"></p>
-  <div id="goal">
-    <p id="objective"></p>
-    <p id="detail" class="mute"></p>
-    <div id="vault" hidden><div><i></i></div><span class="num"></span></div>
+  <div id="cash">
+    <p><b id="taken" class="num"></b><span>Taken</span></p>
+    <p><b id="left" class="num"></b><span id="where"></span></p>
   </div>
+  <div id="split"><i></i></div>
+  <p id="objective"></p>
+  <p id="detail"></p>
+  <div id="vault" hidden><div><i></i></div><span class="num"></span></div>
   <ul id="crew"></ul>
 </section>
 
-<section id="mood" hidden>
-  <p id="mood-text"></p>
-  <div><i id="mood-bar"></i></div>
-</section>
-<section id="call" hidden>
-  <span id="call-left" class="wide num"></span>
-  <p><b id="call-text"></b><span id="call-help"></span></p>
-</section>
+<section id="mood" hidden><div><i id="mood-bar"></i></div><p id="mood-text"></p></section>
+<section id="call" hidden><b id="call-left" class="num"></b><p><span id="call-text"></span><span id="call-help"></span></p></section>
 
 <ul id="prompts"></ul>
 <ul id="feed"></ul>
 <section id="news" hidden><b id="news-title"></b><p id="news-text"></p></section>
-<p id="skip" class="wide" hidden></p>
+<p id="skip" class="big" hidden></p>
 
 <main id="board" hidden></main>
 
-<section id="result" hidden role="dialog" aria-labelledby="result-name">
-  <p id="grade" class="wide"></p>
-  <div>
-    <h1 id="result-name" class="wide"></h1>
-    <p id="result-line"></p>
-    <dl id="result-list"></dl>
-    <button id="result-close" class="main-button">Back to the streets</button>
-  </div>
+<section id="result" hidden role="dialog" aria-labelledby="result-money">
+  <p id="result-name"></p>
+  <h1 id="result-money" class="num"></h1>
+  <p id="result-line"></p>
+  <dl id="result-list"></dl>
+  <div data-row><button id="result-close" class="pill">Continue</button></div>
 </section>
+<script src="pad.js"></script>
 <script src="sound.js"></script>
 <script src="main.js"></script>
 <script src="board.js"></script>

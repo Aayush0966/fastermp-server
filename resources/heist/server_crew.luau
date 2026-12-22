@@ -374,38 +374,45 @@ end
 
 -- The board -----------------------------------------------------------------------
 
--- One paragraph that says what the crew is about to do. It changes with
--- every choice, so everyone sees what the choice means.
-function Jobs.summary(job)
-	local plan, known, roll = job.plan, Jobs.crew_known(job), Places.scene(job.place).roll
-	local night = plan.time == "night"
+-- What the crew is about to do, spot by spot. It changes with every choice,
+-- so everyone sees what the choice means.
+function Jobs.steps(job)
+	local plan, points = job.plan, job.place.points
+	local night, loud, keycard = plan.time == "night", plan.approach == "loud", done(job, "keycard")
 	local out = {}
 	if plan.entry == "back" then
-		table.insert(out, done(job, "keycard") and "You go in through the back with the keycard." or "You pick the lock of the back door.")
+		table.insert(out, { id = "back", name = "Back door", text = keycard and "Open it with the keycard" or "Pick the lock" })
 	else
-		table.insert(out, night and "You pick the lock of the front door." or "You walk in through the front.")
+		table.insert(out, { id = "entrance", name = "Front door", text = night and "Pick the lock" or loud and "Guns out" or "Walk in" })
 	end
-	if night then
-		table.insert(out, "The alarm is armed: " .. (plan.entry == "back" and done(job, "keycard") and "the keycard keeps it quiet at the door."
-			or "you have " .. CFG.night_alarm_seconds .. " seconds to reach the panel."))
-		table.insert(out, #Places.spots(job.place, "guards") > 0 and "One guard walks a round." or "Nobody is inside.")
-	elseif known.guards then
-		table.insert(out, roll.guards == 0 and "No guard is on duty." or roll.guards == 1 and "One guard is on duty." or roll.guards .. " guards are on duty.")
-	else
-		table.insert(out, "You don't know about the guards.")
+	if points.alarm and night then
+		table.insert(out, { id = "alarm", name = "Security panel", text = plan.entry == "back" and keycard and "The keycard keeps it quiet" or "Reach it in " .. CFG.night_alarm_seconds .. " seconds" })
+	elseif points.alarm and not loud and not done(job, "device") then
+		table.insert(out, { id = "alarm", name = "Security panel", text = "Turn it off first" })
 	end
-	if plan.approach == "loud" then
-		table.insert(out, "Everyone sees guns at once, so expect a call within seconds" .. (done(job, "line") and ", slowed down by the cut phone line." or "."))
-		table.insert(out, "The " .. (done(job, "drill") and "heavy drill needs " .. CFG.big_drill_seconds or "drill needs " .. CFG.drill_seconds) .. " seconds.")
+	if loud then
+		table.insert(out, { id = "vault", name = "Vault", text = "Drill for " .. (done(job, "drill") and CFG.big_drill_seconds or CFG.drill_seconds) .. " seconds" })
 	else
-		if plan.approach == "disguise" then table.insert(out, "The uniforms get you past the staff.") end
 		local hack = done(job, "device") and CFG.hack_device_seconds or CFG.hack_seconds
 		if Jobs.has_role(job, "hacker") then hack = math.floor(hack * 0.7) end
-		table.insert(out, "The quiet hack needs " .. hack .. " seconds" .. (done(job, "device") and "." or ", and the panel has to be off first."))
+		table.insert(out, { id = "vault", name = "Vault", text = "Hack for " .. hack .. " seconds" })
 	end
 	local drop = Jobs.drops()[plan.drop]
-	table.insert(out, drop and "Then lose the police and bring the bags to the " .. string.lower(drop.name) .. "." or "Then get far away and lie low.")
-	return table.concat(out, " ")
+	table.insert(out, { id = "drop", name = drop and drop.name or "Away", text = drop and "Bring the bags in" or "Get far and lie low" })
+	return out
+end
+
+-- Who might be in the way, as far as the crew knows.
+function Jobs.risk(job)
+	local known, roll = Jobs.crew_known(job), Places.scene(job.place).roll
+	if job.plan.approach == "loud" then
+		return done(job, "line") and "Expect a call to the police. The cut phone line slows it down." or "Expect a call to the police within seconds."
+	elseif job.plan.time == "night" then
+		return #Places.spots(job.place, "guards") > 0 and "One guard walks a round at night." or "Nobody is inside at night."
+	elseif not known.guards then
+		return "You don't know about the guards yet."
+	end
+	return roll.guards == 0 and "No guard is on duty today." or roll.guards == 1 and "One guard is on duty today." or roll.guards .. " guards are on duty today."
 end
 
 local function choices(job, field)
@@ -435,7 +442,7 @@ function Jobs.view(id, place)
 		list = list, place = place.id, name = place.name, kind = place.kind, me = id, ready_in = Places.ready_in(place),
 		mine = job ~= nil and job == mine, busy = mine ~= nil and mine ~= job and mine.place.name or nil,
 		joinable = job ~= nil and mine == nil and not job.out[id] and Jobs.size(job) < CFG.max_crew and not job.left_at,
-		missing = Places.missing(place),
+		missing = Places.missing(place), admin = is_admin(id) or nil,
 	}
 	if place.kind == "store" then return view end
 	local known = job and job == mine and Jobs.crew_known(job) or Jobs.known(place, { id })
@@ -473,7 +480,7 @@ function Jobs.view(id, place)
 		end
 		table.insert(view.preps, { id = info.id, name = info.name, text = info.text, how = info.how, state = prep and prep.state or nil, why = why })
 	end
-	view.summary = Jobs.summary(job)
+	view.steps, view.risk = Jobs.steps(job), Jobs.risk(job)
 	return view
 end
 

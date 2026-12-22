@@ -9,21 +9,18 @@
 <body>
 <section id="vitals" hidden>
   <div id="stars" aria-label="Wanted level"></div>
-  <div id="weapon"><span id="weapon-name"></span><b id="rounds" class="wide num"></b></div>
-  <div id="bars"><div id="armour"><i></i></div><div id="health"><i></i></div></div>
+  <p id="weapon"><span id="weapon-name"></span><b id="rounds" class="num"></b></p>
+  <div id="armour"><i></i></div>
+  <div id="health"><i></i></div>
 </section>
 
-<section id="welcome" hidden><h1 id="welcome-name" class="wide"></h1><p id="welcome-server"></p></section>
+<section id="welcome" hidden><h1 id="welcome-name"></h1><p id="welcome-server"></p></section>
 
-<section id="studio" hidden role="dialog" aria-labelledby="who">
-  <div id="card">
-    <h1 id="who" class="wide"></h1>
-    <p id="style"></p>
-    <ol id="people"></ol>
-    <button id="choose" class="main-button">Play</button>
-    <p class="mute">Arrow keys to look around. Enter to play, Esc to stay who you are.</p>
-  </div>
+<section id="studio" hidden role="dialog" aria-label="Choose who you are">
+  <div id="people" class="strip" role="tablist" data-row></div>
+  <footer id="actions"></footer>
 </section>
+<script src="pad.js"></script>
 <script src="main.js"></script>
 </body>
 </html>

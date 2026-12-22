@@ -92,9 +92,10 @@ put(1, BASE + 4, 18)
 for _, find in ipairs({ "back", "alarm", "vault", "guards", "staff" }) do from(1, "heist:spotted", "first-national", find) end
 act(1, "entry", "back")
 check(Jobs.of[1].plan.entry == "back" and #board(1).facts >= 5, "scouting opens the back door on the board")
-local before = Jobs.summary(Jobs.of[1])
+local function text_of(steps) local out = "" for _, s in ipairs(steps) do out = out .. s.name .. s.text end return out end
+local before = text_of(Jobs.steps(Jobs.of[1]))
 act(1, "approach", "loud")
-check(Jobs.summary(Jobs.of[1]) ~= before, "the summary follows the plan")
+check(text_of(Jobs.steps(Jobs.of[1])) ~= before, "the steps follow the plan")
 act(2, "approach", "quiet")
 check(told(2, "The leader picks the plan"), "only the leader changes the plan")
 act(1, "approach", "disguise")

@@ -1,39 +1,36 @@
-/* The player's own HUD, bottom right */
-#vitals { transition: opacity 0.6s; position: absolute; right: 2.4rem; bottom: 2.2rem; width: 17rem; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); }
-#vitals::before { content: ""; position: absolute; z-index: -1; right: -2.4rem; bottom: -2.2rem; width: 30rem; height: 16rem; background: radial-gradient(ellipse at 100% 100%, rgba(18, 12, 22, 0.72), rgba(18, 12, 22, 0) 70%); }
+/* Health, weapon and stars, bottom right */
+#vitals { position: absolute; z-index: 1; right: 3rem; bottom: 2.6rem; width: 14rem; text-shadow: 0 0 0.15rem rgba(0, 0, 0, 0.55), 0 0.1rem 0.9rem rgba(0, 0, 0, 0.55); transition: opacity 0.6s; }
+#vitals::before { content: ""; position: fixed; z-index: -1; right: 0; bottom: 0; width: 40rem; height: 24rem; background: radial-gradient(100% 100% at 100% 100%, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.36) 30%, rgba(0, 0, 0, 0.15) 58%, rgba(0, 0, 0, 0.04) 82%, transparent); }
 #vitals.away { display: none; }
-#stars { display: flex; justify-content: flex-end; gap: 0.25rem; min-height: 1.9rem; margin-bottom: 0.5rem; }
-#stars svg { width: 1.75rem; height: 1.75rem; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7)); }
-#stars svg path { fill: rgba(247, 241, 230, 0.25); }
-#stars svg.on path { fill: var(--rose); }
-#stars svg.new { animation: star 0.5s var(--out); }
+#stars { display: flex; justify-content: flex-end; gap: 0.3rem; margin-bottom: 0.6rem; }
+#stars svg { width: 1.4rem; height: 1.4rem; fill: rgba(255, 255, 255, 0.3); }
+#stars svg.on { fill: var(--white); }
+#stars svg.new { animation: star 0.5s var(--ease); }
 @keyframes star { from { transform: scale(2); opacity: 0; } }
-#weapon { display: flex; justify-content: flex-end; align-items: baseline; gap: 0.9rem; font-weight: 600; transition: opacity 0.35s; }
-#rounds { font-size: 2.6rem; font-stretch: 100%; }
-#bars { display: grid; gap: 4px; margin-top: 0.55rem; }
-#bars div { background: rgba(20, 12, 24, 0.55); }
-#health { height: 7px; }
-#armour { height: 4px; }
-#bars i { display: block; height: 100%; margin-left: auto; transition: width 0.25s var(--out); }
-#health i { background: var(--ivory); }
-#health.low i { background: var(--rose); }
-#armour i { background: var(--gold); }
+#weapon { display: flex; justify-content: flex-end; align-items: baseline; gap: 0.8rem; margin-bottom: 0.5rem; transition: opacity 0.35s; }
+#rounds { font-size: 2.4rem; font-weight: 500; letter-spacing: -0.03em; line-height: 1; }
+#health, #armour { background: rgba(255, 255, 255, 0.32); height: 2px; }
+#health i, #armour i { display: block; height: 4px; translate: 0 -1px; border-radius: 2px; margin-left: auto; background: var(--white); transition: width 0.25s var(--ease); }
+#armour { margin-bottom: 0.55rem; }
+#armour i { background: var(--dusk); }
+#health.low i { background: var(--red); }
 #weapon.rest, #vitals.rest { opacity: 0; }
 
-#welcome { position: absolute; left: 6rem; bottom: 9rem; text-shadow: 0 2px 1.4rem rgba(0, 0, 0, 0.7); animation: title 6s both; }
-#welcome::before { content: ""; position: absolute; z-index: -1; left: -6rem; bottom: -9rem; width: 70rem; height: 32rem; background: radial-gradient(ellipse at 0% 100%, rgba(18, 12, 22, 0.8), rgba(18, 12, 22, 0) 70%); }
-#welcome h1 { font-size: 5.6rem; }
-#welcome p { font-size: 1.4rem; margin-top: 0.7rem; }
-@keyframes title { 0% { opacity: 0; font-stretch: 100%; } 12%, 80% { opacity: 1; } 100% { opacity: 0; } }
+#welcome { position: absolute; left: 5rem; bottom: 6rem; animation: title 6s both; }
+#welcome::before { content: ""; position: fixed; z-index: -1; left: 0; right: 0; bottom: 0; height: 34rem; background: linear-gradient(0deg, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.42) 35%, rgba(0, 0, 0, 0.14) 70%, transparent); }
+#welcome h1 { font-size: 7rem; letter-spacing: -0.05em; margin-left: -0.05em; }
+#welcome p { font-size: 1.4rem; margin-top: 0.9rem; }
+@keyframes title { 0% { opacity: 0; } 12%, 80% { opacity: 1; } 100% { opacity: 0; } }
 
-/* Who you are: the people stand in the game, left of this */
-#studio { position: absolute; inset: 0; background: linear-gradient(270deg, rgba(18, 12, 22, 0.93) 26%, rgba(18, 12, 22, 0) 62%); }
-#studio.plain { background: var(--glass-deep); }
-#card { position: absolute; right: 7rem; top: 50%; transform: translateY(-50%); width: 25rem; }
-#who { font-size: 7.4rem; font-weight: 900; margin-left: -0.05em; }
-#style { font-size: 1.4rem; margin: 0.5rem 0 2.2rem; color: var(--gold); font-weight: 600; }
-#people { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin-bottom: 1.6rem; }
-#people button { width: 100%; padding: 0.7rem 0.95rem; background: var(--lift); font-weight: 600; transition: background 0.15s; }
-#people button:hover { background: var(--lift-more); }
-#people button[aria-current="true"] { background: var(--lift-more); box-shadow: inset 3px 0 var(--gold); }
-#choose { width: 100%; font-size: 1.25rem; margin-bottom: 1rem; }
+/* Who you are. The people stand in the game, above their names. */
+#studio { position: absolute; z-index: 2; inset: auto 0 0; padding: 16rem 5rem 3.4rem; background: linear-gradient(0deg, rgba(0, 0, 0, 0.88), rgba(0, 0, 0, 0.72) 30%, rgba(0, 0, 0, 0.3) 66%, transparent); }
+#studio.plain { inset: 0; padding-top: 34vh; background: rgba(0, 0, 0, 0.93); }
+#people { gap: 3rem; margin-bottom: 2.2rem; }
+#people b { font-size: 5.4rem; letter-spacing: -0.05em; line-height: 1.1; }
+#people span { font-size: 1.25rem; padding-left: 0.3rem; opacity: 0; transition: opacity 0.25s; }
+#people [aria-selected="true"] span { opacity: 0.8; }
+#actions { display: flex; align-items: center; gap: 2.4rem; }
+#actions .pill { font-size: 1.1875rem; padding-inline: 2.6rem; }
+html:not([data-input="mouse"]) #actions .pill { display: none; }
+html[data-input="mouse"] #actions .hints span:nth-child(2) { display: none; }
+#actions .hints { min-height: 3.4rem; color: rgba(255, 255, 255, 0.85); }

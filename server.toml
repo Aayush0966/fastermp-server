@@ -23,7 +23,7 @@ old_builds = "warn"
 # Every player picks a unique name (3-16 letters or digits) before joining.
 # It shows over their head and in chat, and stays theirs.
 first_join = true
-welcome = "Welcome, {name}! F3 opens the planning board, /character changes who you are."
+welcome = "Welcome, {name}! F3 or LB + D-pad left opens the planning board."
 name_filter = false
 anticheat = "log"
 

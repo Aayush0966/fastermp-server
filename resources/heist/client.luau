@@ -38,6 +38,7 @@ local function show(what, message)
 		if not SetNuiFocus(true, true) then return false end
 	end
 	open = what
+	message.pad = Input.pad
 	send(message)
 	return true
 end
@@ -54,7 +55,7 @@ net.on("heist:board", function(view)
 	-- A late answer after the board was closed must not open it again.
 	if open == "board" or (asked and now() - asked < 5) then
 		asked = nil
-		if not show("board", { action = "board", view = view, keys = CFG.keys }) then net.emit("heist:closed") end
+		if not show("board", { action = "board", view = view }) then net.emit("heist:closed") end
 	end
 end)
 net.on("heist:close_board", function() if open == "board" then close() end end)
@@ -96,6 +97,15 @@ RegisterNUICallback("route", function(data, reply)
 	end
 	close()
 end)
+RegisterNUICallback("character", function(_, reply)
+	reply({ ok = true })
+	close()
+	call("qwerty-core", "choose")
+end)
+RegisterNUICallback("mark", function(_, reply)
+	reply({ ok = true })
+	net.emit("heist:mark")
+end)
 RegisterNUICallback("admin", function(data, reply)
 	reply({ ok = true })
 	if type(data) ~= "table" then return end
@@ -108,6 +118,7 @@ RegisterNUICallback("admin", function(data, reply)
 end)
 
 on("nui_ready", function()
+	send({ action = "input", pad = Input.pad })
 	send({ action = "hud", hud = hud })
 	send({ action = "prompts", list = prompts, keys = CFG.keys })
 end)
@@ -210,6 +221,11 @@ end)
 local function send_prompts()
 	local list = prompts
 	if #list == 0 and door_prompt then list = { door_prompt } end
+	local ours = {}
+	for _, p in ipairs(list) do
+		if not p.note then ours[p.key] = true end
+	end
+	Input.claim(ours)
 	send({ action = "prompts", list = list, keys = CFG.keys })
 end
 
@@ -228,7 +244,7 @@ end
 local function keys()
 	local busy = open ~= nil or input.overlay_busy()
 	for _, key in ipairs({ "act", "other" }) do
-		local down = not busy and has_prompt(key) and input.down(CFG.keys[key])
+		local down = not busy and has_prompt(key) and Input.down(key)
 		if down ~= held[key] then
 			held[key] = down
 			net.emit("heist:hold", key, down)
@@ -237,7 +253,7 @@ local function keys()
 	end
 	if busy then return end
 	if input.action_pressed("spawn") then return ask_board() end
-	if #prompts == 0 and door_prompt and not door_prompt.note and input.pressed(CFG.keys.act) then ask_board(door_prompt.place) end
+	if #prompts == 0 and door_prompt and not door_prompt.note and Input.pressed("act") then ask_board(door_prompt.place) end
 end
 
 local function near_door()
@@ -258,6 +274,7 @@ end
 set_interval(300, near_door)
 
 on("tick", function()
+	if not open and Input.watch() then send({ action = "input", pad = Input.pad }) end
 	keys()
 	if heat then
 		if now() - heat.at > 0.5 then
@@ -277,9 +294,12 @@ end)
 
 on("resource_stopping", function()
 	close()
+	Input.claim({})
 	if type(wanted) == "table" then pcall(wanted.set_max, nil) end
 	if own_look and type(skin) == "table" then pcall(skin.set, own_look.model, own_look.preset) end
 end)
 
 -- For qwerty-core: no new character in the middle of a job.
 provide("busy", function() return hud.visible == true end)
+-- So its page starts with the right button symbols.
+provide("pad", function() return Input.pad end)

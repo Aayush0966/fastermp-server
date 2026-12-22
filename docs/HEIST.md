@@ -6,6 +6,23 @@
 bank's front door). There you see every bank and store, who is planning what,
 and the button to plan a job or join a crew. Up to four in a crew.
 
+### Buttons
+
+| | Keyboard | Controller |
+| --- | --- | --- |
+| Planning board | F3 | LB + D-pad left |
+| First action on screen | E | D-pad right |
+| Second action on screen | G | D-pad left |
+| Move on the board | Arrow keys or mouse | Left stick or D-pad |
+| Select, close | Enter, Esc | A, B |
+| Next bank or store | Q and E | LB and RB |
+| Chat, for commands | T | LB + D-pad right |
+
+The screen shows the right buttons by itself. While an action is on screen, its
+D-pad button does that and nothing else in the game. "Change character" and,
+for admins, "Mark places" are at the bottom of the board, so a controller needs
+no commands.
+
 ### 1. Scout
 
 Go in as a customer and look at things from close by for a moment: the vault,
@@ -24,7 +41,8 @@ faster with the phone's camera out. What nobody found stays unknown.
 | Where the bags go | The safehouse or a drop-off |
 | Your part | Hacker, lookout, driver or muscle. Each helps the whole crew |
 
-The text on top of the board says what your plan means.
+The steps under the plan say what you are going to do. The line below the choices
+explains the word you are on.
 
 ### 3. Prepare
 
@@ -74,10 +92,11 @@ and a nervous guard.
 
 ## Admin: marking places
 
-Walk to a spot, face the way the person there should look, type `/heistadmin`
-and press the button next to it.
+Walk to a spot, face the way the person there should look, type `/heistadmin` (or
+choose "Mark places" on the board) and press "Set here" next to it.
 
-1. At a bank's front door: type a name, **New bank here**.
+1. At a bank's front door: "Whole city", type a name, **New bank here**. On a
+   controller, A on the name opens a keyboard.
 2. **Vault** and at least one **Desk with staff**. With these the bank works.
 3. Better with: **guard posts** (two or more let a guard walk), **security
    panel**, **back door**, **phone box outside**, **cameras**, **customers**,

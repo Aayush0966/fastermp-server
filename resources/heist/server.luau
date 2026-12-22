@@ -67,7 +67,7 @@ net.on("heist:open", function(source, id)
 			if d < far or (not place and Places.usable(other)) then place, far = other, d end
 		end
 	end
-	if not place then return net.emit(source, "heist:board", { list = {}, empty = true }) end
+	if not place then return net.emit(source, "heist:board", { list = {}, empty = true, admin = is_admin(source) or nil }) end
 	Jobs.viewers[source] = place.id
 	net.emit(source, "heist:board", Jobs.view(source, place))
 end)

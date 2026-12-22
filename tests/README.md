@@ -23,6 +23,10 @@ Start here, these depend on the game itself:
 - [ ] Health, weapon and stars show once, not twice.
 - [ ] Sounds play (a click on the board).
 - [ ] F3 opens the board. Escape gives the mouse back.
+- [ ] Controller: LB + D-pad left opens the board; stick, A, B, LB and RB work
+      on it and on the character page. The symbols change with what you use.
+- [ ] Controller: D-pad right and left do the actions on screen, and the game
+      does nothing else with them meanwhile. LB + D-pad right still opens the chat.
 
 Marking a place:
 
