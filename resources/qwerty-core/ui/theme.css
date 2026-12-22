@@ -1,0 +1,53 @@
+/* The look every page of this server shares. Keep this file the same in
+   heist/ui and qwerty-core/ui (tests check it).
+   Archivo by Omnibus-Type, SIL Open Font License 1.1: OFL-Archivo.txt. */
+@font-face {
+  font-family: "Archivo";
+  src: url("archivo.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+}
+:root {
+  --glass: rgba(24, 17, 29, 0.86);
+  --glass-deep: rgba(18, 12, 22, 0.965);
+  --lift: rgba(247, 241, 230, 0.07);
+  --lift-more: rgba(247, 241, 230, 0.13);
+  --line: rgba(247, 241, 230, 0.16);
+  --ivory: #f7f1e6;
+  --mute: #b9aebd;
+  --gold: #f5c542;
+  --rose: #ff7383;
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* 16px at 1080 lines, and it grows with the screen. */
+html { font-size: clamp(11px, 1.4815vh, 40px); }
+* { box-sizing: border-box; margin: 0; }
+body {
+  font-family: "Archivo", "Segoe UI", sans-serif;
+  font-size: 1rem;
+  line-height: 1.4;
+  color: var(--ivory);
+  overflow: hidden;
+  user-select: none;
+  background: transparent;
+}
+button { font: inherit; color: inherit; background: none; border: 0; text-align: left; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+button:disabled { cursor: default; }
+[hidden] { display: none !important; }
+.wide { font-stretch: 125%; font-weight: 800; letter-spacing: -0.01em; line-height: 1.02; }
+.num { font-stretch: 75%; font-variant-numeric: tabular-nums; }
+.mute { color: var(--mute); }
+.main-button {
+  background: var(--gold); color: #211703; font-weight: 700; font-stretch: 110%;
+  padding: 0.85rem 1.5rem; border-radius: 4px; text-align: center;
+  transition: background 0.15s, transform 0.15s var(--out);
+}
+.main-button:hover:not(:disabled) { background: #ffd663; }
+.main-button:active:not(:disabled) { transform: translateY(1px); }
+.main-button:disabled { background: var(--lift-more); color: var(--mute); }
+.soft-button { padding: 0.8rem 1.1rem; border-radius: 4px; background: var(--lift); transition: background 0.15s; }
+.soft-button:hover { background: var(--lift-more); }
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

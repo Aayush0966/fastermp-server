@@ -1,11 +1,29 @@
 <!doctype html>
+<html lang="en">
+<head>
 <meta charset="utf-8">
-<title>Choose your character</title>
+<title>Qwerty</title>
+<link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="main.css">
-<main id="panel" hidden>
-  <h1>Choose your character</h1>
-  <p>Playing as <strong id="player"></strong></p>
-  <div id="characters"></div>
-  <button id="later">Later</button>
-</main>
+</head>
+<body>
+<section id="vitals" hidden>
+  <div id="stars" aria-label="Wanted level"></div>
+  <div id="weapon"><span id="weapon-name"></span><b id="rounds" class="wide num"></b></div>
+  <div id="bars"><div id="armour"><i></i></div><div id="health"><i></i></div></div>
+</section>
+
+<section id="welcome" hidden><h1 id="welcome-name" class="wide"></h1><p id="welcome-server"></p></section>
+
+<section id="studio" hidden role="dialog" aria-labelledby="who">
+  <div id="card">
+    <h1 id="who" class="wide"></h1>
+    <p id="style"></p>
+    <ol id="people"></ol>
+    <button id="choose" class="main-button">Play</button>
+    <p class="mute">Arrow keys to look around. Enter to play, Esc to stay who you are.</p>
+  </div>
+</section>
 <script src="main.js"></script>
+</body>
+</html>
